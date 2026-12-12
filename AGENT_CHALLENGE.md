@@ -42,3 +42,49 @@ Each finding should include:
 ## Evaluation Focus
 
 The solution should demonstrate meaningful scanner integration, PR-change awareness, finding correlation, contextual validation, explainable STRIDE mapping, false-positive handling, useful reports, graceful failure handling, and a clear human-in-the-loop workflow.
+
+## Task 3 - Secure Code Review Agent
+
+**Implementation status:** Implemented; local integration tests passed. GitHub Actions execution on a real Pull Request is still pending.
+
+### Implemented Features
+
+- PR changed-file and changed-line analysis.
+- Bandit and pip-audit scanner integration.
+- Common finding normalization.
+- Duplicate and related finding correlation.
+- Context-based finding validation and scope classification.
+- STRIDE mapping with explanations.
+- Severity and confidence assessment.
+- Human-approved, scoped false-positive records.
+- Graceful handling of unavailable scanners and execution errors.
+- JSON and Markdown security reports.
+- GitHub Actions workflow triggered by Pull Request events.
+- Security report artifact upload.
+
+### Project Files
+
+- security_agent/ - Agent implementation.
+- .github/workflows/security-review.yml - Pull Request workflow.
+- security_reports/ - Generated security reports.
+- SECURITY_AGENT_README.md - Setup, usage, and limitations documentation.
+
+### Local Verification
+
+- Diff parser and finding correlation tests passed.
+- Context validation tests passed.
+- False-positive storage and Agent integration tests passed.
+- Scanner failure handling test passed.
+- JSON report parsing and Markdown report generation checks passed.
+
+### Known Limitations
+
+- Diff parsing focuses on added lines.
+- Line-based validation may miss issues where the vulnerable line was not directly changed.
+- STRIDE, severity, and remediation assessments are preliminary and require human verification.
+- Dependency scanning is skipped when the requirements file is not changed.
+- Scanner findings require human review before being treated as confirmed vulnerabilities.
+
+### Human Review
+
+The Agent provides security findings and recommendations only. It does not automatically modify, commit, or merge application source code.
