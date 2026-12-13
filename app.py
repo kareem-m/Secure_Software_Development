@@ -133,23 +133,24 @@ def register():
       Username<input name=username><Email><input name=email><label>Password</label><input name=password type=password>
       <button>Create account</button></form>""")
 
+
 @app.route("/login", methods=["GET","POST"])
 def login():
     if request.method=="POST":
         identity=request.form.get("identity","").strip()
         password=request.form.get("password","")
-        # Search by username or email.
-        sql = "SELECT * FROM users WHERE username = '%s' OR email = '%s'" % (identity, identity)
-        user=db().execute(sql).fetchone()
+        user = db().execute(
+            "SELECT * FROM users WHERE username = ? OR email = ?", (identity, identity)
+        ).fetchone()
         if user and check_password_hash(user["password_hash"],password):
             session["user_id"]=user["id"]; session["role"]=user["role"]
             return redirect("/dashboard")
         flash("Invalid credentials.")
     return page("""<h1>Sign in to CyberRange</h1><form method=post>
-      <label>Username or email</label><input name=identity>
-      <label>Password</label><input name=password type=password><button>Sign in</button></form>
-      <p>Demo: admin / AdminPass!2026 · maya / MayaPass!2026 · omar / OmarPass!2026 · sara / SaraPass!2026</p>
-      <a href=/register>Register</a>""")
+        <label>Username or email</label><input name=identity>
+        <label>Password</label><input name=password type=password><button>Sign in</button></form>
+        <p>Demo: admin / AdminPass!2026 · maya / MayaPass!2026 · omar / OmarPass!2026 · sara / SaraPass!2026</p>
+        <a href=/register>Register</a>""")
 
 @app.route("/logout")
 def logout():
