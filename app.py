@@ -2,6 +2,7 @@ import os, sqlite3
 from functools import wraps
 from flask import Flask, g, request, session, redirect, url_for, flash, jsonify, abort, send_file, render_template_string, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
+from pathlib import Path
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "cyberrange-dev-secret-change-me")
@@ -220,10 +221,10 @@ def submit(challenge_id):
     flag=request.form.get("flag","").strip()
     correct=check_password_hash(c["flag_hash"],flag)
     conn.execute("INSERT INTO submissions(user_id,team_id,challenge_id,submitted_flag,is_correct) VALUES(?,?,?,?,?)",
-                 (session["user_id"],team["id"],challenge_id,flag[:250],int(correct)))
+                    (session["user_id"],team["id"],challenge_id,flag[:250],int(correct)))
     if correct:
         conn.execute("INSERT INTO solves(team_id,challenge_id,points_awarded) VALUES(?,?,?)",
-                     (team["id"],challenge_id,c["points"]))
+                        (team["id"],challenge_id,c["points"]))
         flash("Correct flag! Points added.")
     else: flash("Incorrect flag.")
     conn.commit()
@@ -274,11 +275,17 @@ def profile():
     return page("""<h1>Profile</h1><form method=post><label>Email</label><input name=email value="{{u.email}}">
         <p>Role: {{u.role}}</p><button>Save</button></form>""",u=u)
 
+
 @app.route("/challenge-file/<path:filename>")
 @login_required
 def challenge_file(filename):
-    path=os.path.join(app.config["UPLOAD_FOLDER"],filename)
-    if not os.path.exists(path): abort(404)
+    root = Path(app.config["UPLOAD_FOLDER"]).resolve()
+    try:
+        path = (root / filename).resolve()
+    except (OSError, RuntimeError, ValueError):
+        abort(404)
+    if root not in path.parents or not path.is_file():
+        abort(404)
     return send_file(path,as_attachment=True)
 
 @app.route("/search")
