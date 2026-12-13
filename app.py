@@ -2,6 +2,7 @@ import os, sqlite3
 from functools import wraps
 from flask import Flask, g, request, session, redirect, url_for, flash, jsonify, abort, send_file, render_template_string, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
+from pathlib import Path
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "cyberrange-dev-secret-change-me")
@@ -60,6 +61,9 @@ def close_db(exc):
 def setup():
     conn = db()
     conn.executescript(SCHEMA)
+
+    ensure_unique_solves(conn)
+
     if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         demo = [
             ("admin","admin@cyberrange.local","AdminPass!2026","admin"),
@@ -69,7 +73,7 @@ def setup():
         ]
         for u,e,p,r in demo:
             conn.execute("INSERT INTO users(username,email,password_hash,role) VALUES(?,?,?,?)",
-                         (u,e,generate_password_hash(p),r))
+                            (u,e,generate_password_hash(p),r))
         conn.execute("INSERT INTO teams VALUES(1,'NullPointers',2,'NULL-2026')")
         conn.execute("INSERT INTO teams VALUES(2,'PacketPirates',3,'PACKET-2026')")
         conn.execute("INSERT INTO members VALUES(1,2,'captain')")
@@ -83,9 +87,25 @@ def setup():
         ]:
             conn.execute("""INSERT INTO challenges(competition_id,title,category,description,points,flag_hash,hint,is_published)
                             VALUES(1,?,?,?,?,?,?,?)""",
-                         (title,cat,desc,pts,generate_password_hash(flag),hint,pub))
+                            (title,cat,desc,pts,generate_password_hash(flag),hint,pub))
         conn.execute("INSERT INTO announcements VALUES(1,1,'Welcome to Winter CTF','Welcome! Read the rules before submitting flags.')")
         conn.commit()
+
+
+def ensure_unique_solves(conn):
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE name='solves_team_challenge'").fetchone():
+        return
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("""
+            DELETE FROM solves WHERE id NOT IN (
+                SELECT MIN(id) FROM solves GROUP BY team_id, challenge_id
+            )
+        """)
+        conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS solves_team_challenge ON solves(team_id, challenge_id)
+        """)
+
 
 def login_required(fn):
     @wraps(fn)
@@ -133,27 +153,28 @@ def register():
       Username<input name=username><Email><input name=email><label>Password</label><input name=password type=password>
       <button>Create account</button></form>""")
 
+
 @app.route("/login", methods=["GET","POST"])
 def login():
     if request.method=="POST":
         identity=request.form.get("identity","").strip()
         password=request.form.get("password","")
-        # Search by username or email.
-        sql = "SELECT * FROM users WHERE username = '%s' OR email = '%s'" % (identity, identity)
-        user=db().execute(sql).fetchone()
+        user = db().execute(
+            "SELECT * FROM users WHERE username = ? OR email = ?", (identity, identity)
+        ).fetchone()
         if user and check_password_hash(user["password_hash"],password):
             session["user_id"]=user["id"]; session["role"]=user["role"]
             return redirect("/dashboard")
         flash("Invalid credentials.")
     return page("""<h1>Sign in to CyberRange</h1><form method=post>
-      <label>Username or email</label><input name=identity>
-      <label>Password</label><input name=password type=password><button>Sign in</button></form>
-      <p>Demo: admin / AdminPass!2026 · maya / MayaPass!2026 · omar / OmarPass!2026 · sara / SaraPass!2026</p>
-      <a href=/register>Register</a>""")
+        <label>Username or email</label><input name=identity>
+        <label>Password</label><input name=password type=password><button>Sign in</button></form>
+        <p>Demo: admin / AdminPass!2026 · maya / MayaPass!2026 · omar / OmarPass!2026 · sara / SaraPass!2026</p>
+        <a href=/register>Register</a>""")
 
 @app.route("/logout")
 def logout():
-    session.pop("user_id",None)
+    session.clear()
     return redirect("/login")
 
 @app.route("/dashboard")
@@ -161,10 +182,12 @@ def logout():
 def dashboard():
     comps=db().execute("SELECT * FROM competitions ORDER BY id DESC").fetchall()
     anns=db().execute("SELECT announcements.*,users.username author FROM announcements JOIN users ON users.id=announcements.author_id ORDER BY id DESC").fetchall()
-    body="<h1>CyberRange Operations Hub</h1><p>Welcome, "+str(session.get("user_id"))+"</p>"
-    for c in comps: body+=f"<div class=card><h2>{c['name']}</h2><p>{c['description']}</p><a href=/competition/{c['id']}>Open competition</a> <a href=/leaderboard/{c['id']}>Leaderboard</a></div>"
-    for a in anns: body+=f"<div class=card><h3>{a['title']}</h3><div>{a['body']}</div><small>By {a['author']}</small></div>"
-    return page(body)
+    return page("""<h1>CyberRange Operations Hub</h1><p>Welcome, {{session.user_id}}</p>
+        {% for c in comps %}<div class=card><h2>{{c.name}}</h2><p>{{c.description}}</p>
+        <a href="{{url_for('competition', cid=c.id)}}">Open competition</a>
+        <a href="{{url_for('leaderboard', cid=c.id)}}">Leaderboard</a></div>{% endfor %}
+        {% for a in anns %}<div class=card><h3>{{a.title}}</h3><div>{{a.body}}</div>
+        <small>By {{a.author}}</small></div>{% endfor %}""", comps=comps, anns=anns)
 
 @app.route("/competition/<int:cid>")
 @login_required
@@ -198,10 +221,10 @@ def submit(challenge_id):
     flag=request.form.get("flag","").strip()
     correct=check_password_hash(c["flag_hash"],flag)
     conn.execute("INSERT INTO submissions(user_id,team_id,challenge_id,submitted_flag,is_correct) VALUES(?,?,?,?,?)",
-                 (session["user_id"],team["id"],challenge_id,flag[:250],int(correct)))
+                    (session["user_id"],team["id"],challenge_id,flag[:250],int(correct)))
     if correct:
         conn.execute("INSERT INTO solves(team_id,challenge_id,points_awarded) VALUES(?,?,?)",
-                     (team["id"],challenge_id,c["points"]))
+                        (team["id"],challenge_id,c["points"]))
         flash("Correct flag! Points added.")
     else: flash("Incorrect flag.")
     conn.commit()
@@ -211,13 +234,21 @@ def submit(challenge_id):
 @login_required
 def leaderboard(cid):
     rows=db().execute("""SELECT t.name,COALESCE(SUM(s.points_awarded),0) score FROM teams t
-      LEFT JOIN solves s ON s.team_id=t.id GROUP BY t.id ORDER BY score DESC""").fetchall()
+        LEFT JOIN solves s ON s.team_id=t.id GROUP BY t.id ORDER BY score DESC""").fetchall()
     return page("<h1>Leaderboard</h1><table><tr><th>Team</th><th>Score</th></tr>"+
                 "".join(f"<tr><td>{r['name']}</td><td>{r['score']}</td></tr>" for r in rows)+"</table>")
+
+def require_team_membership(team_id):
+    membership = db().execute(
+        "SELECT 1 FROM members WHERE team_id=? AND user_id=?", (team_id, session["user_id"])
+    ).fetchone()
+    if membership is None:
+        abort(403)
 
 @app.route("/team/<int:team_id>")
 @login_required
 def team_detail(team_id):
+    require_team_membership(team_id)
     t=db().execute("SELECT * FROM teams WHERE id=?",(team_id,)).fetchone()
     if not t: abort(404)
     members=db().execute("SELECT users.username,members.member_role FROM members JOIN users ON users.id=members.user_id WHERE members.team_id=?",(team_id,)).fetchall()
@@ -232,33 +263,43 @@ def join_team():
     db().execute("INSERT OR IGNORE INTO members(team_id,user_id) VALUES(?,?)",(team_id,session["user_id"]))
     db().commit(); return redirect(f"/team/{team_id}")
 
+
 @app.route("/profile",methods=["GET","POST"])
 @login_required
 def profile():
     if request.method=="POST":
-        role=request.form.get("role"); email=request.form.get("email","")
-        if role: db().execute("UPDATE users SET role=? WHERE id=?",(role,session["user_id"]))
+        email = request.form.get("email", "")
         db().execute("UPDATE users SET email=? WHERE id=?",(email,session["user_id"]))
         db().commit(); flash("Profile updated."); return redirect("/profile")
     u=db().execute("SELECT * FROM users WHERE id=?",(session["user_id"],)).fetchone()
     return page("""<h1>Profile</h1><form method=post><label>Email</label><input name=email value="{{u.email}}">
-      <label>Role preference</label><input name=role value="{{u.role}}"><button>Save</button></form>""",u=u)
+        <p>Role: {{u.role}}</p><button>Save</button></form>""",u=u)
+
 
 @app.route("/challenge-file/<path:filename>")
 @login_required
 def challenge_file(filename):
-    path=os.path.join(app.config["UPLOAD_FOLDER"],filename)
-    if not os.path.exists(path): abort(404)
+    root = Path(app.config["UPLOAD_FOLDER"]).resolve()
+    try:
+        path = (root / filename).resolve()
+    except (OSError, RuntimeError, ValueError):
+        abort(404)
+    if root not in path.parents or not path.is_file():
+        abort(404)
     return send_file(path,as_attachment=True)
 
 @app.route("/search")
 @login_required
 def search():
     q=request.args.get("q","")
-    sql=f"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'"
-    rows=db().execute(sql).fetchall()
-    return page("<h1>Search</h1><form><input name=q value='"+q+"'><button>Search</button></form><ul>"+
-                "".join(f"<li><a href=/challenge/{r['id']}>{r['title']}</a></li>" for r in rows)+"</ul>")
+    pattern = f"%{q}%"
+    rows = db().execute(
+        "SELECT id,title,category,points FROM challenges WHERE title LIKE ? OR category LIKE ?",
+        (pattern, pattern),
+    ).fetchall()
+    return page("""<h1>Search</h1><form><input name=q value="{{q}}"><button>Search</button></form><ul>
+        {% for row in rows %}<li><a href="{{url_for('challenge', challenge_id=row.id)}}">{{row.title}}</a></li>
+        {% endfor %}</ul>""", q=q, rows=rows)
 
 @app.route("/manage")
 @role_required("admin","author")
@@ -276,16 +317,16 @@ def new_challenge():
             filename=f.filename
             f.save(os.path.join(app.config["UPLOAD_FOLDER"],filename))
         db().execute("""INSERT INTO challenges(competition_id,title,category,description,points,flag_hash,hint,file_name,is_published)
-          VALUES(1,?,?,?,?,?,?,?,1)""",
-          (request.form.get("title"),request.form.get("category"),request.form.get("description"),
-           request.form.get("points",100,type=int),generate_password_hash(request.form.get("flag","")),
-           request.form.get("hint"),filename))
+            VALUES(1,?,?,?,?,?,?,?,1)""",
+            (request.form.get("title"),request.form.get("category"),request.form.get("description"),
+                request.form.get("points",100,type=int),generate_password_hash(request.form.get("flag","")),
+                request.form.get("hint"),filename))
         db().commit(); return redirect("/manage")
     return page("""<h1>New challenge</h1><form method=post enctype=multipart/form-data>
-      <label>Title</label><input name=title><label>Category</label><input name=category>
-      <label>Description</label><textarea name=description></textarea><label>Points</label><input name=points type=number>
-      <label>Flag</label><input name=flag><label>Hint</label><textarea name=hint></textarea>
-      <label>Challenge file</label><input name=file type=file><button>Create</button></form>""")
+        <label>Title</label><input name=title><label>Category</label><input name=category>
+        <label>Description</label><textarea name=description></textarea><label>Points</label><input name=points type=number>
+        <label>Flag</label><input name=flag><label>Hint</label><textarea name=hint></textarea>
+        <label>Challenge file</label><input name=file type=file><button>Create</button></form>""")
 
 @app.route("/manage/announcement",methods=["POST"])
 @role_required("admin","author")
@@ -303,16 +344,22 @@ def api_me():
 @app.route("/api/challenge/<int:cid>")
 @login_required
 def api_challenge(cid):
-    c=db().execute("SELECT * FROM challenges WHERE id=?",(cid,)).fetchone()
+    c = db().execute(
+        """SELECT id,competition_id,title,category,description,points,hint,file_name,is_published
+            FROM challenges WHERE id=? AND is_published=1""",
+        (cid,),
+    ).fetchone()
     if not c: abort(404)
     return jsonify(dict(c))
+
 
 @app.route("/api/team/<int:tid>/activity")
 @login_required
 def api_team_activity(tid):
+    require_team_membership(tid)
     rows=db().execute("""SELECT submissions.id,users.username,submissions.submitted_flag,
-      submissions.is_correct,submissions.submitted_at FROM submissions JOIN users
-      ON users.id=submissions.user_id WHERE submissions.team_id=? ORDER BY submissions.id DESC""",(tid,)).fetchall()
+        submissions.is_correct,submissions.submitted_at FROM submissions JOIN users
+        ON users.id=submissions.user_id WHERE submissions.team_id=? ORDER BY submissions.id DESC""",(tid,)).fetchall()
     return jsonify([dict(r) for r in rows])
 
 if __name__=="__main__":
