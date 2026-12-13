@@ -1,0 +1,239 @@
+{
+    "generated_at": "2026-12-12T23:11:14.111902+00:00",
+    "summary": {
+        "total_findings": 3,
+        "in_scope": 1,
+        "out_of_scope": 2,
+        "reviewed_false_positives": 0
+    },
+    "scanner_summary": {
+        "total_scanners": 2,
+        "completed": 1,
+        "failed": 0,
+        "skipped": 1
+    },
+    "changed_files": {
+        "CyberRange_Vulnerable_Starter_Project/app.py": [
+            142
+        ]
+    },
+    "correlation": {
+        "original_count": 3,
+        "unique_count": 3,
+        "duplicates_removed": 0,
+        "related_findings_merged": 0,
+        "duplicate_groups": [],
+        "related_groups": []
+    },
+    "scanner_results": {
+        "bandit": {
+            "scanner": "Bandit",
+            "status": "completed",
+            "findings": [
+                {
+                    "code": "141         # Search by username or email.\n142         sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity)\n143         user=db().execute(sql).fetchone()\n",
+                    "col_offset": 14,
+                    "end_col_offset": 73,
+                    "filename": "E:\\projects\\Secure_Software_Development\\CyberRange_Vulnerable_Starter_Project\\app.py",
+                    "issue_confidence": "LOW",
+                    "issue_cwe": {
+                        "id": 89,
+                        "link": "https://cwe.mitre.org/data/definitions/89.html"
+                    },
+                    "issue_severity": "MEDIUM",
+                    "issue_text": "Possible SQL injection vector through string-based query construction.",
+                    "line_number": 142,
+                    "line_range": [
+                        142
+                    ],
+                    "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+                    "test_id": "B608",
+                    "test_name": "hardcoded_sql_expressions"
+                },
+                {
+                    "code": "257     q=request.args.get(\"q\",\"\")\n258     sql=f\"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'\"\n259     rows=db().execute(sql).fetchall()\n",
+                    "col_offset": 8,
+                    "end_col_offset": 108,
+                    "filename": "E:\\projects\\Secure_Software_Development\\CyberRange_Vulnerable_Starter_Project\\app.py",
+                    "issue_confidence": "LOW",
+                    "issue_cwe": {
+                        "id": 89,
+                        "link": "https://cwe.mitre.org/data/definitions/89.html"
+                    },
+                    "issue_severity": "MEDIUM",
+                    "issue_text": "Possible SQL injection vector through string-based query construction.",
+                    "line_number": 258,
+                    "line_range": [
+                        258
+                    ],
+                    "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+                    "test_id": "B608",
+                    "test_name": "hardcoded_sql_expressions"
+                },
+                {
+                    "code": "319     with app.app_context(): setup()\n320     app.run(host=\"127.0.0.1\",port=5000,debug=True)\n",
+                    "col_offset": 4,
+                    "end_col_offset": 50,
+                    "filename": "E:\\projects\\Secure_Software_Development\\CyberRange_Vulnerable_Starter_Project\\app.py",
+                    "issue_confidence": "MEDIUM",
+                    "issue_cwe": {
+                        "id": 94,
+                        "link": "https://cwe.mitre.org/data/definitions/94.html"
+                    },
+                    "issue_severity": "HIGH",
+                    "issue_text": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+                    "line_number": 320,
+                    "line_range": [
+                        320
+                    ],
+                    "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b201_flask_debug_true.html",
+                    "test_id": "B201",
+                    "test_name": "flask_debug_true"
+                }
+            ],
+            "metrics": {
+                "E:\\projects\\Secure_Software_Development\\CyberRange_Vulnerable_Starter_Project\\app.py": {
+                    "CONFIDENCE.HIGH": 0,
+                    "CONFIDENCE.LOW": 2,
+                    "CONFIDENCE.MEDIUM": 1,
+                    "CONFIDENCE.UNDEFINED": 0,
+                    "SEVERITY.HIGH": 1,
+                    "SEVERITY.LOW": 0,
+                    "SEVERITY.MEDIUM": 2,
+                    "SEVERITY.UNDEFINED": 0,
+                    "loc": 288,
+                    "nosec": 0,
+                    "skipped_tests": 0
+                },
+                "_totals": {
+                    "CONFIDENCE.HIGH": 0,
+                    "CONFIDENCE.LOW": 2,
+                    "CONFIDENCE.MEDIUM": 1,
+                    "CONFIDENCE.UNDEFINED": 0,
+                    "SEVERITY.HIGH": 1,
+                    "SEVERITY.LOW": 0,
+                    "SEVERITY.MEDIUM": 2,
+                    "SEVERITY.UNDEFINED": 0,
+                    "loc": 288,
+                    "nosec": 0,
+                    "skipped_tests": 0
+                }
+            },
+            "error": null
+        },
+        "pip_audit": {
+            "scanner": "pip-audit",
+            "status": "skipped",
+            "findings": [],
+            "error": null,
+            "reason": "The requirements file was not changed in the PR."
+        },
+        "summary": {
+            "total_scanners": 2,
+            "completed": 1,
+            "failed": 0,
+            "skipped": 1
+        }
+    },
+    "findings": [
+        {
+            "finding": {
+                "id": "BANDIT-B608-1",
+                "scanner": "Bandit",
+                "rule_id": "B608",
+                "title": "Possible SQL injection vector through string-based query construction.",
+                "file": "E:\\projects\\Secure_Software_Development\\CyberRange_Vulnerable_Starter_Project\\app.py",
+                "line": 142,
+                "severity": "MEDIUM",
+                "confidence": "LOW",
+                "description": "Possible SQL injection vector through string-based query construction.",
+                "evidence": "141         # Search by username or email.\n142         sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity)\n143         user=db().execute(sql).fetchone()\n",
+                "cwe": "CWE-89",
+                "stride_category": "Tampering",
+                "validated": false,
+                "human_review_required": true
+            },
+            "status": "needs_human_review",
+            "scanner_severity": "MEDIUM",
+            "scanner_confidence": "LOW",
+            "assessed_severity": "HIGH",
+            "assessed_confidence": "LOW",
+            "validation_reason": "Finding is located in changed PR content. Review the source context before confirming it.",
+            "context": "139:         identity=request.form.get(\"identity\",\"\").strip()\n140:         password=request.form.get(\"password\",\"\")\n141:         # Search by username or email.\n142:         sql = \"SELECT * FROM users WHERE username = '%s' OR email = '%s'\" % (identity, identity)\n143:         user=db().execute(sql).fetchone()\n144:         if user and check_password_hash(user[\"password_hash\"],password):\n145:             session[\"user_id\"]=user[\"id\"]; session[\"role\"]=user[\"role\"]",
+            "changed_line": 142,
+            "stride_category": "Tampering",
+            "stride_reason": "SQL injection may allow an attacker to alter the intended database query by injecting SQL input. The actual impact depends on the query and context.",
+            "severity_reason": "SQL injection may compromise database confidentiality or integrity. Exploitability needs contextual review.",
+            "false_positive_reason": null,
+            "reviewer": null,
+            "impact": "An attacker may manipulate database queries, potentially accessing, modifying, or deleting unauthorized data.",
+            "remediation": "Use parameterized queries or prepared statements instead of building SQL queries through string concatenation. Validate input and apply least-privilege database access."
+        },
+        {
+            "finding": {
+                "id": "BANDIT-B608-2",
+                "scanner": "Bandit",
+                "rule_id": "B608",
+                "title": "Possible SQL injection vector through string-based query construction.",
+                "file": "E:\\projects\\Secure_Software_Development\\CyberRange_Vulnerable_Starter_Project\\app.py",
+                "line": 258,
+                "severity": "MEDIUM",
+                "confidence": "LOW",
+                "description": "Possible SQL injection vector through string-based query construction.",
+                "evidence": "257     q=request.args.get(\"q\",\"\")\n258     sql=f\"SELECT id,title,category,points FROM challenges WHERE title LIKE '%{q}%' OR category LIKE '%{q}%'\"\n259     rows=db().execute(sql).fetchall()\n",
+                "cwe": "CWE-89",
+                "stride_category": "Tampering",
+                "validated": false,
+                "human_review_required": true
+            },
+            "status": "out_of_scope",
+            "scanner_severity": "MEDIUM",
+            "scanner_confidence": "LOW",
+            "assessed_severity": "HIGH",
+            "assessed_confidence": "LOW",
+            "validation_reason": "The finding line was not added or changed in this PR",
+            "context": "",
+            "changed_line": null,
+            "stride_category": "Tampering",
+            "stride_reason": "SQL injection may allow an attacker to alter the intended database query by injecting SQL input. The actual impact depends on the query and context.",
+            "severity_reason": "SQL injection may compromise database confidentiality or integrity. Exploitability needs contextual review.",
+            "false_positive_reason": null,
+            "reviewer": null,
+            "impact": "An attacker may manipulate database queries, potentially accessing, modifying, or deleting unauthorized data.",
+            "remediation": "Use parameterized queries or prepared statements instead of building SQL queries through string concatenation. Validate input and apply least-privilege database access."
+        },
+        {
+            "finding": {
+                "id": "BANDIT-B201-3",
+                "scanner": "Bandit",
+                "rule_id": "B201",
+                "title": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+                "file": "E:\\projects\\Secure_Software_Development\\CyberRange_Vulnerable_Starter_Project\\app.py",
+                "line": 320,
+                "severity": "HIGH",
+                "confidence": "MEDIUM",
+                "description": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+                "evidence": "319     with app.app_context(): setup()\n320     app.run(host=\"127.0.0.1\",port=5000,debug=True)\n",
+                "cwe": "CWE-94",
+                "stride_category": "Elevation of Privilege",
+                "validated": false,
+                "human_review_required": true
+            },
+            "status": "out_of_scope",
+            "scanner_severity": "HIGH",
+            "scanner_confidence": "MEDIUM",
+            "assessed_severity": "HIGH",
+            "assessed_confidence": "LOW",
+            "validation_reason": "The finding line was not added or changed in this PR",
+            "context": "",
+            "changed_line": null,
+            "stride_category": "Elevation of Privilege",
+            "stride_reason": "An exposed interactive debugger may allow an attacker to execute code with the application's privileges.",
+            "severity_reason": "An exposed Flask debugger can potentially allow arbitrary code execution.",
+            "false_positive_reason": null,
+            "reviewer": null,
+            "impact": "An exposed interactive debugger may allow unauthorized code execution with the application's privileges.",
+            "remediation": "Disable Flask debug mode in production. Use a production WSGI server and keep debugging tools inaccessible publicly."
+        }
+    ]
+}
