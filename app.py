@@ -344,9 +344,14 @@ def api_me():
 @app.route("/api/challenge/<int:cid>")
 @login_required
 def api_challenge(cid):
-    c=db().execute("SELECT * FROM challenges WHERE id=?",(cid,)).fetchone()
+    c = db().execute(
+        """SELECT id,competition_id,title,category,description,points,hint,file_name,is_published
+            FROM challenges WHERE id=? AND is_published=1""",
+        (cid,),
+    ).fetchone()
     if not c: abort(404)
     return jsonify(dict(c))
+
 
 @app.route("/api/team/<int:tid>/activity")
 @login_required
