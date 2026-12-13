@@ -162,10 +162,12 @@ def logout():
 def dashboard():
     comps=db().execute("SELECT * FROM competitions ORDER BY id DESC").fetchall()
     anns=db().execute("SELECT announcements.*,users.username author FROM announcements JOIN users ON users.id=announcements.author_id ORDER BY id DESC").fetchall()
-    body="<h1>CyberRange Operations Hub</h1><p>Welcome, "+str(session.get("user_id"))+"</p>"
-    for c in comps: body+=f"<div class=card><h2>{c['name']}</h2><p>{c['description']}</p><a href=/competition/{c['id']}>Open competition</a> <a href=/leaderboard/{c['id']}>Leaderboard</a></div>"
-    for a in anns: body+=f"<div class=card><h3>{a['title']}</h3><div>{a['body']}</div><small>By {a['author']}</small></div>"
-    return page(body)
+    return page("""<h1>CyberRange Operations Hub</h1><p>Welcome, {{session.user_id}}</p>
+        {% for c in comps %}<div class=card><h2>{{c.name}}</h2><p>{{c.description}}</p>
+        <a href="{{url_for('competition', cid=c.id)}}">Open competition</a>
+        <a href="{{url_for('leaderboard', cid=c.id)}}">Leaderboard</a></div>{% endfor %}
+        {% for a in anns %}<div class=card><h3>{{a.title}}</h3><div>{{a.body}}</div>
+        <small>By {{a.author}}</small></div>{% endfor %}""", comps=comps, anns=anns)
 
 @app.route("/competition/<int:cid>")
 @login_required
@@ -281,16 +283,16 @@ def new_challenge():
             filename=f.filename
             f.save(os.path.join(app.config["UPLOAD_FOLDER"],filename))
         db().execute("""INSERT INTO challenges(competition_id,title,category,description,points,flag_hash,hint,file_name,is_published)
-          VALUES(1,?,?,?,?,?,?,?,1)""",
-          (request.form.get("title"),request.form.get("category"),request.form.get("description"),
-           request.form.get("points",100,type=int),generate_password_hash(request.form.get("flag","")),
-           request.form.get("hint"),filename))
+            VALUES(1,?,?,?,?,?,?,?,1)""",
+            (request.form.get("title"),request.form.get("category"),request.form.get("description"),
+                request.form.get("points",100,type=int),generate_password_hash(request.form.get("flag","")),
+                request.form.get("hint"),filename))
         db().commit(); return redirect("/manage")
     return page("""<h1>New challenge</h1><form method=post enctype=multipart/form-data>
-      <label>Title</label><input name=title><label>Category</label><input name=category>
-      <label>Description</label><textarea name=description></textarea><label>Points</label><input name=points type=number>
-      <label>Flag</label><input name=flag><label>Hint</label><textarea name=hint></textarea>
-      <label>Challenge file</label><input name=file type=file><button>Create</button></form>""")
+        <label>Title</label><input name=title><label>Category</label><input name=category>
+        <label>Description</label><textarea name=description></textarea><label>Points</label><input name=points type=number>
+        <label>Flag</label><input name=flag><label>Hint</label><textarea name=hint></textarea>
+        <label>Challenge file</label><input name=file type=file><button>Create</button></form>""")
 
 @app.route("/manage/announcement",methods=["POST"])
 @role_required("admin","author")
