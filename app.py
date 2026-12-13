@@ -214,13 +214,21 @@ def submit(challenge_id):
 @login_required
 def leaderboard(cid):
     rows=db().execute("""SELECT t.name,COALESCE(SUM(s.points_awarded),0) score FROM teams t
-      LEFT JOIN solves s ON s.team_id=t.id GROUP BY t.id ORDER BY score DESC""").fetchall()
+        LEFT JOIN solves s ON s.team_id=t.id GROUP BY t.id ORDER BY score DESC""").fetchall()
     return page("<h1>Leaderboard</h1><table><tr><th>Team</th><th>Score</th></tr>"+
                 "".join(f"<tr><td>{r['name']}</td><td>{r['score']}</td></tr>" for r in rows)+"</table>")
+
+def require_team_membership(team_id):
+    membership = db().execute(
+        "SELECT 1 FROM members WHERE team_id=? AND user_id=?", (team_id, session["user_id"])
+    ).fetchone()
+    if membership is None:
+        abort(403)
 
 @app.route("/team/<int:team_id>")
 @login_required
 def team_detail(team_id):
+    require_team_membership(team_id)
     t=db().execute("SELECT * FROM teams WHERE id=?",(team_id,)).fetchone()
     if not t: abort(404)
     members=db().execute("SELECT users.username,members.member_role FROM members JOIN users ON users.id=members.user_id WHERE members.team_id=?",(team_id,)).fetchall()
@@ -317,9 +325,10 @@ def api_challenge(cid):
 @app.route("/api/team/<int:tid>/activity")
 @login_required
 def api_team_activity(tid):
+    require_team_membership(tid)
     rows=db().execute("""SELECT submissions.id,users.username,submissions.submitted_flag,
-      submissions.is_correct,submissions.submitted_at FROM submissions JOIN users
-      ON users.id=submissions.user_id WHERE submissions.team_id=? ORDER BY submissions.id DESC""",(tid,)).fetchall()
+        submissions.is_correct,submissions.submitted_at FROM submissions JOIN users
+        ON users.id=submissions.user_id WHERE submissions.team_id=? ORDER BY submissions.id DESC""",(tid,)).fetchall()
     return jsonify([dict(r) for r in rows])
 
 if __name__=="__main__":
