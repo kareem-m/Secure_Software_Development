@@ -97,8 +97,8 @@ from security_agent.agent import review_changes
 root = Path.cwd()
 
 result = review_changes(
-    project_dir=root / "CyberRange_Vulnerable_Starter_Project",
-    requirements_file=root / "CyberRange_Vulnerable_Starter_Project" / "requirements.txt",
+    project_dir=root,
+    requirements_file=root / "requirements.txt",
     diff_text=Path("pr.diff").read_text(encoding="utf-8"),
     repo_root=root
 )

@@ -45,7 +45,7 @@ The solution should demonstrate meaningful scanner integration, PR-change awaren
 
 ## Task 3 - Secure Code Review Agent
 
-**Implementation status:** Implemented; local integration tests passed. GitHub Actions execution on a real Pull Request is still pending.
+**Implementation status:** Implemented and verified end to end. The GitHub Actions workflow ran on the real Pull Request #32 (run 49161596417): both scanners completed (Bandit and pip-audit), JSON and Markdown reports were generated, and the `security-review-reports` artifact was uploaded.
 
 ### Implemented Features
 
@@ -71,18 +71,18 @@ The solution should demonstrate meaningful scanner integration, PR-change awaren
 
 ### Local Verification
 
-- Diff parser and finding correlation tests passed.
-- Context validation tests passed.
-- False-positive storage and Agent integration tests passed.
-- Scanner failure handling test passed.
-- JSON report parsing and Markdown report generation checks passed.
+- Local pipeline run on the current repository layout: diff parsed, 2/2 scanners completed, findings normalized and correlated, 7 dependency findings classified as out of scope, JSON and Markdown reports written.
+- GitHub Actions run on Pull Request #32 completed successfully and uploaded the `security-review-reports` artifact (artifact 16696450595).
+- Workflow paths were updated for the root project layout (`app.py` and `requirements.txt` at the repository root).
+- Bandit reviews changed Python files; pip-audit audits the dependency set on every PR, so at least two scanners always run.
+- Findings require human review; the agent never treats scanner output as a confirmed vulnerability on its own.
 
 ### Known Limitations
 
 - Diff parsing focuses on added lines.
 - Line-based validation may miss issues where the vulnerable line was not directly changed.
 - STRIDE, severity, and remediation assessments are preliminary and require human verification.
-- Dependency scanning is skipped when the requirements file is not changed.
+- Bandit only inspects changed Python files; pip-audit always audits the full dependency set, so dependency results are not limited to PR changes.
 - Scanner findings require human review before being treated as confirmed vulnerabilities.
 
 ### Human Review
