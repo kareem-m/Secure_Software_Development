@@ -60,6 +60,9 @@ def close_db(exc):
 def setup():
     conn = db()
     conn.executescript(SCHEMA)
+
+    ensure_unique_solves(conn)
+
     if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         demo = [
             ("admin","admin@cyberrange.local","AdminPass!2026","admin"),
@@ -69,7 +72,7 @@ def setup():
         ]
         for u,e,p,r in demo:
             conn.execute("INSERT INTO users(username,email,password_hash,role) VALUES(?,?,?,?)",
-                         (u,e,generate_password_hash(p),r))
+                            (u,e,generate_password_hash(p),r))
         conn.execute("INSERT INTO teams VALUES(1,'NullPointers',2,'NULL-2026')")
         conn.execute("INSERT INTO teams VALUES(2,'PacketPirates',3,'PACKET-2026')")
         conn.execute("INSERT INTO members VALUES(1,2,'captain')")
@@ -83,9 +86,25 @@ def setup():
         ]:
             conn.execute("""INSERT INTO challenges(competition_id,title,category,description,points,flag_hash,hint,is_published)
                             VALUES(1,?,?,?,?,?,?,?)""",
-                         (title,cat,desc,pts,generate_password_hash(flag),hint,pub))
+                            (title,cat,desc,pts,generate_password_hash(flag),hint,pub))
         conn.execute("INSERT INTO announcements VALUES(1,1,'Welcome to Winter CTF','Welcome! Read the rules before submitting flags.')")
         conn.commit()
+
+
+def ensure_unique_solves(conn):
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE name='solves_team_challenge'").fetchone():
+        return
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("""
+            DELETE FROM solves WHERE id NOT IN (
+                SELECT MIN(id) FROM solves GROUP BY team_id, challenge_id
+            )
+        """)
+        conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS solves_team_challenge ON solves(team_id, challenge_id)
+        """)
+
 
 def login_required(fn):
     @wraps(fn)
