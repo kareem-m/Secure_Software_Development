@@ -174,7 +174,7 @@ def login():
 
 @app.route("/logout")
 def logout():
-    session.pop("user_id",None)
+    session.clear()
     return redirect("/login")
 
 @app.route("/dashboard")
