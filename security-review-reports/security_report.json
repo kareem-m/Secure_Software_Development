@@ -1,0 +1,528 @@
+{
+    "generated_at": "2026-12-13T21:02:07.116369+00:00",
+    "summary": {
+        "total_findings": 7,
+        "in_scope": 1,
+        "out_of_scope": 6,
+        "reviewed_false_positives": 0
+    },
+    "scanner_summary": {
+        "total_scanners": 2,
+        "completed": 2,
+        "failed": 0,
+        "skipped": 0
+    },
+    "changed_files": {
+        "app.py": [
+            368,
+            369
+        ],
+        "requirements.txt": [
+            1,
+            4,
+            5
+        ]
+    },
+    "correlation": {
+        "original_count": 12,
+        "unique_count": 7,
+        "duplicates_removed": 5,
+        "related_findings_merged": 0,
+        "duplicate_groups": [
+            {
+                "original_id": "PIP-AUDIT-PYSEC-2026-2151-1",
+                "duplicate_id": "PIP-AUDIT-PYSEC-2026-2151-2",
+                "reason": "Exact duplicate finding"
+            },
+            {
+                "original_id": "PIP-AUDIT-PYSEC-2026-2046-3",
+                "duplicate_id": "PIP-AUDIT-PYSEC-2026-2046-6",
+                "reason": "Exact duplicate finding"
+            },
+            {
+                "original_id": "PIP-AUDIT-PYSEC-2026-2044-4",
+                "duplicate_id": "PIP-AUDIT-PYSEC-2026-2044-7",
+                "reason": "Exact duplicate finding"
+            },
+            {
+                "original_id": "PIP-AUDIT-PYSEC-2026-2320-5",
+                "duplicate_id": "PIP-AUDIT-PYSEC-2026-2320-8",
+                "reason": "Exact duplicate finding"
+            },
+            {
+                "original_id": "PIP-AUDIT-PYSEC-2026-1845-10",
+                "duplicate_id": "PIP-AUDIT-PYSEC-2026-1845-11",
+                "reason": "Exact duplicate finding"
+            }
+        ],
+        "related_groups": []
+    },
+    "scanner_results": {
+        "bandit": {
+            "scanner": "Bandit",
+            "status": "completed",
+            "findings": [
+                {
+                    "code": "366     with app.app_context(): setup()\n367     app.run(host=\"127.0.0.1\",port=5000,debug=True)\n368 \n",
+                    "col_offset": 4,
+                    "end_col_offset": 50,
+                    "filename": "/home/runner/work/Secure_Software_Development/Secure_Software_Development/app.py",
+                    "issue_confidence": "MEDIUM",
+                    "issue_cwe": {
+                        "id": 94,
+                        "link": "https://cwe.mitre.org/data/definitions/94.html"
+                    },
+                    "issue_severity": "HIGH",
+                    "issue_text": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+                    "line_number": 367,
+                    "line_range": [
+                        367
+                    ],
+                    "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b201_flask_debug_true.html",
+                    "test_id": "B201",
+                    "test_name": "flask_debug_true"
+                }
+            ],
+            "metrics": {
+                "/home/runner/work/Secure_Software_Development/Secure_Software_Development/app.py": {
+                    "CONFIDENCE.HIGH": 0,
+                    "CONFIDENCE.LOW": 0,
+                    "CONFIDENCE.MEDIUM": 1,
+                    "CONFIDENCE.UNDEFINED": 0,
+                    "SEVERITY.HIGH": 1,
+                    "SEVERITY.LOW": 0,
+                    "SEVERITY.MEDIUM": 0,
+                    "SEVERITY.UNDEFINED": 0,
+                    "loc": 326,
+                    "nosec": 0,
+                    "skipped_tests": 0
+                },
+                "_totals": {
+                    "CONFIDENCE.HIGH": 0,
+                    "CONFIDENCE.LOW": 0,
+                    "CONFIDENCE.MEDIUM": 1,
+                    "CONFIDENCE.UNDEFINED": 0,
+                    "SEVERITY.HIGH": 1,
+                    "SEVERITY.LOW": 0,
+                    "SEVERITY.MEDIUM": 0,
+                    "SEVERITY.UNDEFINED": 0,
+                    "loc": 326,
+                    "nosec": 0,
+                    "skipped_tests": 0
+                }
+            },
+            "error": null
+        },
+        "pip_audit": {
+            "scanner": "pip-audit",
+            "status": "completed",
+            "findings": [
+                {
+                    "package": "flask",
+                    "version": "3.1.2",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-2151",
+                        "fix_versions": [
+                            "3.1.3"
+                        ],
+                        "aliases": [
+                            "GHSA-68rp-wp8r-4726",
+                            "CVE-2026-27205"
+                        ],
+                        "description": "When the `session` object is accessed, Flask should set the `Vary: Cookie` header. This instructs caches not to cache the response, as it may contain information specific to a logged in user. This is handled in most cases, but some forms of access such as the Python `in` operator were overlooked.  The severity depends on the application's use of the session, and the cache's behavior regarding cookies. The risk depends on all these conditions being met.  1. The application must be hosted behind a caching proxy that does not ignore responses with cookies. 2. The application does not set a `Cache-Control` header to indicate that a page is private or should not be cached. 3. The application accesses the session in a way that does not access the values, only the keys, and does not mutate the session."
+                    }
+                },
+                {
+                    "package": "flask",
+                    "version": "3.1.2",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-2151",
+                        "fix_versions": [
+                            "3.1.3"
+                        ],
+                        "aliases": [
+                            "GHSA-68rp-wp8r-4726",
+                            "CVE-2026-27205"
+                        ],
+                        "description": "Flask is a web server gateway interface (WSGI) web application framework. In versions 3.1.2 and below, when the session object is accessed, Flask should set the Vary: Cookie header., resulting in a Use of Cache Containing Sensitive Information vulnerability. The logic instructs caches not to cache the response, as it may contain information specific to a logged in user. This is handled in most cases, but some forms of access such as the Python in operator were overlooked. The severity and risk depend on the application being hosted behind a caching proxy that doesn't ignore responses with cookies, not setting a Cache-Control header to mark pages as private or non-cacheable, and accessing the session in a way that only touches keys without reading values or mutating the session. The issue has been fixed in version 3.1.3."
+                    }
+                },
+                {
+                    "package": "werkzeug",
+                    "version": "3.1.3",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-2046",
+                        "fix_versions": [
+                            "3.1.4"
+                        ],
+                        "aliases": [
+                            "CVE-2025-66221",
+                            "GHSA-hgf8-39gv-g3f2"
+                        ],
+                        "description": "Werkzeug's `safe_join` function allows path segments with Windows device names. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely."
+                    }
+                },
+                {
+                    "package": "werkzeug",
+                    "version": "3.1.3",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-2044",
+                        "fix_versions": [
+                            "3.1.5"
+                        ],
+                        "aliases": [
+                            "CVE-2026-21860",
+                            "GHSA-87hc-h4r5-73f7"
+                        ],
+                        "description": "Werkzeug's `safe_join` function allows path segments with Windows device names that have file extensions or trailing spaces. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. Windows still accepts them with any file extension, such as `CON.txt`, or trailing spaces such as `CON `.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the fix failed to account for compound extensions such as `CON.txt.html` or trailing spaces. It also missed some additional special names.  `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely."
+                    }
+                },
+                {
+                    "package": "werkzeug",
+                    "version": "3.1.3",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-2320",
+                        "fix_versions": [
+                            "3.1.6"
+                        ],
+                        "aliases": [
+                            "CVE-2026-27199",
+                            "GHSA-29vq-49wr-vm6x"
+                        ],
+                        "description": "Werkzeug's `safe_join` function allows Windows device names as filenames if when preceded by other path segments.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact that `safe_join` accepts paths with multiple segments, such as `example/NUL`.  `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely."
+                    }
+                },
+                {
+                    "package": "werkzeug",
+                    "version": "3.1.3",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-2046",
+                        "fix_versions": [
+                            "3.1.4"
+                        ],
+                        "aliases": [
+                            "CVE-2025-66221",
+                            "GHSA-hgf8-39gv-g3f2"
+                        ],
+                        "description": "Werkzeug's `safe_join` function allows path segments with Windows device names. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely."
+                    }
+                },
+                {
+                    "package": "werkzeug",
+                    "version": "3.1.3",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-2044",
+                        "fix_versions": [
+                            "3.1.5"
+                        ],
+                        "aliases": [
+                            "CVE-2026-21860",
+                            "GHSA-87hc-h4r5-73f7"
+                        ],
+                        "description": "Werkzeug's `safe_join` function allows path segments with Windows device names that have file extensions or trailing spaces. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. Windows still accepts them with any file extension, such as `CON.txt`, or trailing spaces such as `CON `.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the fix failed to account for compound extensions such as `CON.txt.html` or trailing spaces. It also missed some additional special names.  `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely."
+                    }
+                },
+                {
+                    "package": "werkzeug",
+                    "version": "3.1.3",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-2320",
+                        "fix_versions": [
+                            "3.1.6"
+                        ],
+                        "aliases": [
+                            "CVE-2026-27199",
+                            "GHSA-29vq-49wr-vm6x"
+                        ],
+                        "description": "Werkzeug is a comprehensive WSGI web application library. Versions 3.1.5 and below, the safe_join function allows Windows device names as filenames if preceded by other path segments. This was previously reported as GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact that safe_join accepts paths with multiple segments, such as example/NUL. The function send_from_directory uses safe_join to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely. This issue has been fixed in version 3.1.6."
+                    }
+                },
+                {
+                    "package": "werkzeug",
+                    "version": "3.1.3",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-4312",
+                        "fix_versions": [
+                            "3.1.9"
+                        ],
+                        "aliases": [
+                            "CVE-2026-102598",
+                            "GHSA-g6x2-hccm-hh4m"
+                        ],
+                        "description": "Werkzeug's `safe_join` function allows Windows device names as filenames when they have an empty ADS marker on NTFS.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact Windows allows special device names with an empty ADS marker, such as `NUL:`.  `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows and NTFS, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely."
+                    }
+                },
+                {
+                    "package": "pytest",
+                    "version": "8.3.4",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-1845",
+                        "fix_versions": [
+                            "9.0.3"
+                        ],
+                        "aliases": [
+                            "GHSA-6w46-j5rx-g56g",
+                            "CVE-2025-71176"
+                        ],
+                        "description": "pytest through 9.0.2 on UNIX relies on directories with the `/tmp/pytest-of-{user}` name pattern, which allows local users to cause a denial of service or possibly gain privileges."
+                    }
+                },
+                {
+                    "package": "pytest",
+                    "version": "8.3.4",
+                    "vulnerability": {
+                        "id": "PYSEC-2026-1845",
+                        "fix_versions": [
+                            "9.0.3"
+                        ],
+                        "aliases": [
+                            "GHSA-6w46-j5rx-g56g",
+                            "CVE-2025-71176"
+                        ],
+                        "description": "pytest through 9.0.2 on UNIX relies on directories with the `/tmp/pytest-of-{user}` name pattern, which allows local users to cause a denial of service or possibly gain privileges."
+                    }
+                }
+            ],
+            "error": null
+        },
+        "summary": {
+            "total_scanners": 2,
+            "completed": 2,
+            "failed": 0,
+            "skipped": 0
+        }
+    },
+    "findings": [
+        {
+            "finding": {
+                "id": "BANDIT-B201-1",
+                "scanner": "Bandit",
+                "rule_id": "B201",
+                "title": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+                "file": "/home/runner/work/Secure_Software_Development/Secure_Software_Development/app.py",
+                "line": 367,
+                "severity": "HIGH",
+                "confidence": "MEDIUM",
+                "description": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+                "evidence": "366     with app.app_context(): setup()\n367     app.run(host=\"127.0.0.1\",port=5000,debug=True)\n368 \n",
+                "cwe": "CWE-94",
+                "stride_category": "Elevation of Privilege",
+                "validated": false,
+                "human_review_required": true
+            },
+            "status": "out_of_scope",
+            "scanner_severity": "HIGH",
+            "scanner_confidence": "MEDIUM",
+            "assessed_severity": "HIGH",
+            "assessed_confidence": "LOW",
+            "validation_reason": "The finding line was not added or changed in this PR",
+            "context": "",
+            "changed_line": null,
+            "stride_category": "Elevation of Privilege",
+            "stride_reason": "An exposed interactive debugger may allow an attacker to execute code with the application's privileges.",
+            "severity_reason": "An exposed Flask debugger can potentially allow arbitrary code execution.",
+            "false_positive_reason": null,
+            "reviewer": null,
+            "impact": "An exposed interactive debugger may allow unauthorized code execution with the application's privileges.",
+            "remediation": "Disable Flask debug mode in production. Use a production WSGI server and keep debugging tools inaccessible publicly."
+        },
+        {
+            "finding": {
+                "id": "PIP-AUDIT-PYSEC-2026-2151-1",
+                "scanner": "pip-audit",
+                "rule_id": "PYSEC-2026-2151",
+                "title": "Vulnerable dependency: flask",
+                "file": "/home/runner/work/Secure_Software_Development/Secure_Software_Development/requirements.txt",
+                "line": null,
+                "severity": "UNKNOWN",
+                "confidence": "MEDIUM",
+                "description": "When the `session` object is accessed, Flask should set the `Vary: Cookie` header. This instructs caches not to cache the response, as it may contain information specific to a logged in user. This is handled in most cases, but some forms of access such as the Python `in` operator were overlooked.  The severity depends on the application's use of the session, and the cache's behavior regarding cookies. The risk depends on all these conditions being met.  1. The application must be hosted behind a caching proxy that does not ignore responses with cookies. 2. The application does not set a `Cache-Control` header to indicate that a page is private or should not be cached. 3. The application accesses the session in a way that does not access the values, only the keys, and does not mutate the session.",
+                "evidence": "Package: flask\nInstalled version: 3.1.2\nVulnerability ID: PYSEC-2026-2151\nFix versions: 3.1.3",
+                "cwe": null,
+                "stride_category": "UNKNOWN",
+                "validated": false,
+                "human_review_required": true
+            },
+            "status": "needs_human_review",
+            "scanner_severity": "UNKNOWN",
+            "scanner_confidence": "MEDIUM",
+            "assessed_severity": "UNKNOWN",
+            "assessed_confidence": "MEDIUM",
+            "validation_reason": "Finding is located in changed PR content. Review the source context before confirming it.",
+            "context": "1: Flask==3.1.2\n2: Werkzeug==3.1.3\n3: pytest==8.3.4\n4: ",
+            "changed_line": 1,
+            "stride_category": "UNKNOWN",
+            "stride_reason": "The dependency advisory alone is not enough to determine its STRIDE impact. The vulnerability details and application usage need review.",
+            "severity_reason": "Dependency vulnerability severity has not been established from the available scanner data.",
+            "false_positive_reason": null,
+            "reviewer": null,
+            "impact": "A vulnerable dependency may expose the application to security issues. The actual impact depends on the advisory and how the application uses the affected package.",
+            "remediation": "Review the vulnerability advisory, upgrade the affected package to a fixed version when available, and run the security scanners again."
+        },
+        {
+            "finding": {
+                "id": "PIP-AUDIT-PYSEC-2026-2046-3",
+                "scanner": "pip-audit",
+                "rule_id": "PYSEC-2026-2046",
+                "title": "Vulnerable dependency: werkzeug",
+                "file": "/home/runner/work/Secure_Software_Development/Secure_Software_Development/requirements.txt",
+                "line": null,
+                "severity": "UNKNOWN",
+                "confidence": "MEDIUM",
+                "description": "Werkzeug's `safe_join` function allows path segments with Windows device names. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+                "evidence": "Package: werkzeug\nInstalled version: 3.1.3\nVulnerability ID: PYSEC-2026-2046\nFix versions: 3.1.4",
+                "cwe": null,
+                "stride_category": "UNKNOWN",
+                "validated": false,
+                "human_review_required": true
+            },
+            "status": "out_of_scope",
+            "scanner_severity": "UNKNOWN",
+            "scanner_confidence": "MEDIUM",
+            "assessed_severity": "UNKNOWN",
+            "assessed_confidence": "LOW",
+            "validation_reason": "The dependency requirement was not added or changed in this PR",
+            "context": "",
+            "changed_line": null,
+            "stride_category": "UNKNOWN",
+            "stride_reason": "The dependency advisory alone is not enough to determine its STRIDE impact. The vulnerability details and application usage need review.",
+            "severity_reason": "Dependency vulnerability severity has not been established from the available scanner data.",
+            "false_positive_reason": null,
+            "reviewer": null,
+            "impact": "A vulnerable dependency may expose the application to security issues. The actual impact depends on the advisory and how the application uses the affected package.",
+            "remediation": "Review the vulnerability advisory, upgrade the affected package to a fixed version when available, and run the security scanners again."
+        },
+        {
+            "finding": {
+                "id": "PIP-AUDIT-PYSEC-2026-2044-4",
+                "scanner": "pip-audit",
+                "rule_id": "PYSEC-2026-2044",
+                "title": "Vulnerable dependency: werkzeug",
+                "file": "/home/runner/work/Secure_Software_Development/Secure_Software_Development/requirements.txt",
+                "line": null,
+                "severity": "UNKNOWN",
+                "confidence": "MEDIUM",
+                "description": "Werkzeug's `safe_join` function allows path segments with Windows device names that have file extensions or trailing spaces. On Windows, there are special device names such as `CON`, `AUX`, etc that are implicitly present and readable in every directory. Windows still accepts them with any file extension, such as `CON.txt`, or trailing spaces such as `CON `.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the fix failed to account for compound extensions such as `CON.txt.html` or trailing spaces. It also missed some additional special names.  `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+                "evidence": "Package: werkzeug\nInstalled version: 3.1.3\nVulnerability ID: PYSEC-2026-2044\nFix versions: 3.1.5",
+                "cwe": null,
+                "stride_category": "UNKNOWN",
+                "validated": false,
+                "human_review_required": true
+            },
+            "status": "out_of_scope",
+            "scanner_severity": "UNKNOWN",
+            "scanner_confidence": "MEDIUM",
+            "assessed_severity": "UNKNOWN",
+            "assessed_confidence": "LOW",
+            "validation_reason": "The dependency requirement was not added or changed in this PR",
+            "context": "",
+            "changed_line": null,
+            "stride_category": "UNKNOWN",
+            "stride_reason": "The dependency advisory alone is not enough to determine its STRIDE impact. The vulnerability details and application usage need review.",
+            "severity_reason": "Dependency vulnerability severity has not been established from the available scanner data.",
+            "false_positive_reason": null,
+            "reviewer": null,
+            "impact": "A vulnerable dependency may expose the application to security issues. The actual impact depends on the advisory and how the application uses the affected package.",
+            "remediation": "Review the vulnerability advisory, upgrade the affected package to a fixed version when available, and run the security scanners again."
+        },
+        {
+            "finding": {
+                "id": "PIP-AUDIT-PYSEC-2026-2320-5",
+                "scanner": "pip-audit",
+                "rule_id": "PYSEC-2026-2320",
+                "title": "Vulnerable dependency: werkzeug",
+                "file": "/home/runner/work/Secure_Software_Development/Secure_Software_Development/requirements.txt",
+                "line": null,
+                "severity": "UNKNOWN",
+                "confidence": "MEDIUM",
+                "description": "Werkzeug's `safe_join` function allows Windows device names as filenames if when preceded by other path segments.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact that `safe_join` accepts paths with multiple segments, such as `example/NUL`.  `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+                "evidence": "Package: werkzeug\nInstalled version: 3.1.3\nVulnerability ID: PYSEC-2026-2320\nFix versions: 3.1.6",
+                "cwe": null,
+                "stride_category": "UNKNOWN",
+                "validated": false,
+                "human_review_required": true
+            },
+            "status": "out_of_scope",
+            "scanner_severity": "UNKNOWN",
+            "scanner_confidence": "MEDIUM",
+            "assessed_severity": "UNKNOWN",
+            "assessed_confidence": "LOW",
+            "validation_reason": "The dependency requirement was not added or changed in this PR",
+            "context": "",
+            "changed_line": null,
+            "stride_category": "UNKNOWN",
+            "stride_reason": "The dependency advisory alone is not enough to determine its STRIDE impact. The vulnerability details and application usage need review.",
+            "severity_reason": "Dependency vulnerability severity has not been established from the available scanner data.",
+            "false_positive_reason": null,
+            "reviewer": null,
+            "impact": "A vulnerable dependency may expose the application to security issues. The actual impact depends on the advisory and how the application uses the affected package.",
+            "remediation": "Review the vulnerability advisory, upgrade the affected package to a fixed version when available, and run the security scanners again."
+        },
+        {
+            "finding": {
+                "id": "PIP-AUDIT-PYSEC-2026-4312-9",
+                "scanner": "pip-audit",
+                "rule_id": "PYSEC-2026-4312",
+                "title": "Vulnerable dependency: werkzeug",
+                "file": "/home/runner/work/Secure_Software_Development/Secure_Software_Development/requirements.txt",
+                "line": null,
+                "severity": "UNKNOWN",
+                "confidence": "MEDIUM",
+                "description": "Werkzeug's `safe_join` function allows Windows device names as filenames when they have an empty ADS marker on NTFS.  This was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact Windows allows special device names with an empty ADS marker, such as `NUL:`.  `send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows and NTFS, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+                "evidence": "Package: werkzeug\nInstalled version: 3.1.3\nVulnerability ID: PYSEC-2026-4312\nFix versions: 3.1.9",
+                "cwe": null,
+                "stride_category": "UNKNOWN",
+                "validated": false,
+                "human_review_required": true
+            },
+            "status": "out_of_scope",
+            "scanner_severity": "UNKNOWN",
+            "scanner_confidence": "MEDIUM",
+            "assessed_severity": "UNKNOWN",
+            "assessed_confidence": "LOW",
+            "validation_reason": "The dependency requirement was not added or changed in this PR",
+            "context": "",
+            "changed_line": null,
+            "stride_category": "UNKNOWN",
+            "stride_reason": "The dependency advisory alone is not enough to determine its STRIDE impact. The vulnerability details and application usage need review.",
+            "severity_reason": "Dependency vulnerability severity has not been established from the available scanner data.",
+            "false_positive_reason": null,
+            "reviewer": null,
+            "impact": "A vulnerable dependency may expose the application to security issues. The actual impact depends on the advisory and how the application uses the affected package.",
+            "remediation": "Review the vulnerability advisory, upgrade the affected package to a fixed version when available, and run the security scanners again."
+        },
+        {
+            "finding": {
+                "id": "PIP-AUDIT-PYSEC-2026-1845-10",
+                "scanner": "pip-audit",
+                "rule_id": "PYSEC-2026-1845",
+                "title": "Vulnerable dependency: pytest",
+                "file": "/home/runner/work/Secure_Software_Development/Secure_Software_Development/requirements.txt",
+                "line": null,
+                "severity": "UNKNOWN",
+                "confidence": "MEDIUM",
+                "description": "pytest through 9.0.2 on UNIX relies on directories with the `/tmp/pytest-of-{user}` name pattern, which allows local users to cause a denial of service or possibly gain privileges.",
+                "evidence": "Package: pytest\nInstalled version: 8.3.4\nVulnerability ID: PYSEC-2026-1845\nFix versions: 9.0.3",
+                "cwe": null,
+                "stride_category": "UNKNOWN",
+                "validated": false,
+                "human_review_required": true
+            },
+            "status": "out_of_scope",
+            "scanner_severity": "UNKNOWN",
+            "scanner_confidence": "MEDIUM",
+            "assessed_severity": "UNKNOWN",
+            "assessed_confidence": "LOW",
+            "validation_reason": "The dependency requirement was not added or changed in this PR",
+            "context": "",
+            "changed_line": null,
+            "stride_category": "UNKNOWN",
+            "stride_reason": "The dependency advisory alone is not enough to determine its STRIDE impact. The vulnerability details and application usage need review.",
+            "severity_reason": "Dependency vulnerability severity has not been established from the available scanner data.",
+            "false_positive_reason": null,
+            "reviewer": null,
+            "impact": "A vulnerable dependency may expose the application to security issues. The actual impact depends on the advisory and how the application uses the affected package.",
+            "remediation": "Review the vulnerability advisory, upgrade the affected package to a fixed version when available, and run the security scanners again."
+        }
+    ]
+}
