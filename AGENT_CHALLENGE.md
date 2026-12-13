@@ -45,7 +45,7 @@ The solution should demonstrate meaningful scanner integration, PR-change awaren
 
 ## Task 3 - Secure Code Review Agent
 
-**Implementation status:** Implemented; local integration tests passed. GitHub Actions execution on a real Pull Request is still pending.
+**Implementation status:** Implemented; local integration tests passed and the GitHub Actions workflow has been executed on a real Pull Request (PR #32). The run produced JSON and Markdown reports and uploaded the `security-review-reports` artifact.
 
 ### Implemented Features
 
@@ -76,6 +76,9 @@ The solution should demonstrate meaningful scanner integration, PR-change awaren
 - False-positive storage and Agent integration tests passed.
 - Scanner failure handling test passed.
 - JSON report parsing and Markdown report generation checks passed.
+- GitHub Actions run on a real Pull Request completed and uploaded the reports artifact.
+- Workflow paths were updated for the root project layout (`app.py` and `requirements.txt` at the repository root).
+- Bandit reviews changed Python files; pip-audit audits the dependency set on every PR, so at least two scanners always run.
 
 ### Known Limitations
 

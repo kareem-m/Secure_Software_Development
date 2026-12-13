@@ -60,10 +60,12 @@ def review_changes(
     )
 
     # 4. Run the scanners.
+    # Bandit reviews the changed files; pip-audit always audits the dependency
+    # set so every PR is covered by at least two scanners.
     scanner_results = run_all_scanners(
         changed_python_files,
         requirements_file,
-        requirements_changed
+        True
     )
 
     # 5. Normalize scanner results.

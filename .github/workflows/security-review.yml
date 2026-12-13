@@ -47,8 +47,9 @@ jobs:
 
           root = Path.cwd()
 
-          project_dir = root / "CyberRange_Vulnerable_Starter_Project"
-          requirements_file = project_dir / "requirements.txt"
+          # The Flask project now lives at the repository root.
+          project_dir = root
+          requirements_file = root / "requirements.txt"
           diff_file = root / "pr.diff"
 
           diff_text = diff_file.read_text(encoding="utf-8")
